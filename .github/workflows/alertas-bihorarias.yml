@@ -2,17 +2,16 @@ name: Alerta Bi-horaria de Resultados (9:00 AM - 5:00 PM)
 
 on:
   schedule:
-    # Minuto 2 para evitar saturación de servidores en el minuto :00
-    # 9:00 AM Colombia  (14:02 UTC)
-    # 11:00 AM Colombia (16:02 UTC)
-    # 1:00 PM Colombia  (18:02 UTC)
-    # 3:00 PM Colombia  (20:02 UTC)
-    # 5:00 PM Colombia  (22:02 UTC)
-    - cron: '2 14 * * 1-5'
-    - cron: '2 16 * * 1-5'
-    - cron: '2 18 * * 1-5'
-    - cron: '2 20 * * 1-5'
-    - cron: '2 22 * * 1-5'
+    # 9:00 AM COL (14:00 UTC)
+    # 11:00 AM COL (16:00 UTC)
+    # 1:00 PM COL (18:00 UTC)
+    # 3:00 PM COL (20:00 UTC)
+    # 5:00 PM COL (22:00 UTC)
+    - cron: '0 14 * * 1-5'
+    - cron: '0 16 * * 1-5'
+    - cron: '0 18 * * 1-5'
+    - cron: '0 20 * * 1-5'
+    - cron: '0 22 * * 1-5'
   workflow_dispatch:
 
 jobs:
@@ -42,24 +41,43 @@ jobs:
           }
 
           async function main() {
+              const isManualRun = process.env.GITHUB_EVENT_NAME === "workflow_dispatch";
               const now = new Date();
               const bogotaTimeStr = now.toLocaleString("en-US", { timeZone: "America/Bogota" });
               const bogotaDate = new Date(bogotaTimeStr);
-              let hour = bogotaDate.getHours();
+              const hour = bogotaDate.getHours();
               const minutes = bogotaDate.getMinutes();
 
-              // Si corre cerca de la siguiente hora (por ejemplo 10:55), redondear al bloque principal
-              if (minutes >= 45) {
-                  hour = (hour + 1) % 24;
+              // Horas oficiales de la alerta en Colombia: 9, 11, 13, 15, 17
+              const validHours = [9, 11, 13, 15, 17];
+              let targetBlock = null;
+
+              if (isManualRun) {
+                  targetBlock = hour;
+              } else {
+                  for (const vh of validHours) {
+                      // Ventana permitida: desde 10 minutos antes hasta 15 minutos despues de la hora en punto
+                      if ((hour === vh && minutes <= 15) || (hour === vh - 1 && minutes >= 50)) {
+                          targetBlock = vh;
+                          break;
+                      }
+                  }
+
+                  if (targetBlock === null) {
+                      console.log(`Descarte preventivo: GitHub ejecuto la tarea fuera del horario valido. Hora actual en Bogota: ${bogotaDate.toLocaleTimeString("es-CO")}. Envio omitido.`);
+                      return;
+                  }
               }
 
-              // Normalizar a los bloques establecidos de la operacion
-              let blockLabel = "";
-              if (hour <= 9) blockLabel = "09:00 a. m.";
-              else if (hour <= 11) blockLabel = "11:00 a. m.";
-              else if (hour <= 13) blockLabel = "01:00 p. m.";
-              else if (hour <= 15) blockLabel = "03:00 p. m.";
-              else blockLabel = "05:00 p. m.";
+              const labels = {
+                  9: "09:00 a. m.",
+                  11: "11:00 a. m.",
+                  13: "01:00 p. m.",
+                  15: "03:00 p. m.",
+                  17: "05:00 p. m."
+              };
+
+              const blockLabel = labels[targetBlock] || bogotaDate.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", hour12: true });
 
               const msg = `🚨 *ALERTA BI-HORARIA DE RESULTADOS* (${blockLabel}) 🚨\n\n*Equipo de Operaciones*, ha llegado la hora de actualizar y publicar los resultados de EQ & FP en los chats correspondientes.`;
 
@@ -68,7 +86,7 @@ jobs:
                   headers: { "Content-Type": "application/json; charset=UTF-8" }
               }, { text: msg });
 
-              console.log(`Alerta bi-horaria enviada para el bloque ${blockLabel}. Hora real de ejecucion: ${bogotaDate.toLocaleTimeString("es-CO")}`);
+              console.log(`Alerta bi-horaria enviada exitosamente para el bloque ${blockLabel}.`);
           }
 
           main().catch(console.error);
