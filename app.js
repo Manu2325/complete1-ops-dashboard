@@ -1298,4 +1298,32 @@ function cerrarDiaYReagendarIncompletas() {
     ejecutarCierreYReagendamiento(selectedDate, false);
 }
 
-window.onload = init;
+const TEAM_PIN = "2935"; // PIN de acceso al dashboard
+
+function checkTeamPinAccess() {
+    const unlocked = localStorage.getItem("eqfp_pin_unlocked");
+    const overlay = document.getElementById("pinLockOverlay");
+    if (unlocked === TEAM_PIN) {
+        if (overlay) overlay.style.display = "none";
+        init();
+    } else if (overlay) {
+        overlay.style.display = "flex";
+    }
+}
+
+function verifyTeamPin() {
+    const input = document.getElementById("teamPinInput").value.trim();
+    const errorMsg = document.getElementById("pinErrorMsg");
+    const overlay = document.getElementById("pinLockOverlay");
+
+    if (input === TEAM_PIN) {
+        localStorage.setItem("eqfp_pin_unlocked", TEAM_PIN);
+        if (overlay) overlay.style.display = "none";
+        if (errorMsg) errorMsg.style.display = "none";
+        init();
+    } else {
+        if (errorMsg) errorMsg.style.display = "block";
+    }
+}
+
+window.onload = checkTeamPinAccess;

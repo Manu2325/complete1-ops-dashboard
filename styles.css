@@ -564,3 +564,69 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     cursor: pointer;
     outline: none;
 }
+
+/* ========================================================= */
+/* PANTALLA DE BLOQUEO POR PIN */
+/* ========================================================= */
+
+.pin-lock-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: var(--bg-color);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.pin-lock-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 32px;
+    max-width: 360px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.pin-lock-card h2 {
+    color: var(--text-primary);
+    margin-bottom: 8px;
+    font-size: 1.3rem;
+}
+
+.pin-lock-card p {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+}
+
+.pin-lock-card input {
+    width: 100%;
+    padding: 12px;
+    font-size: 1.4rem;
+    text-align: center;
+    letter-spacing: 8px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-color);
+    color: var(--accent-blue);
+    margin-bottom: 14px;
+    outline: none;
+}
+
+.pin-lock-card button {
+    width: 100%;
+    padding: 12px;
+    font-size: 0.95rem;
+}
+
+.pin-error-msg {
+    color: var(--accent-danger);
+    font-size: 0.8rem;
+    margin-top: 12px;
+    margin-bottom: 0;
+    display: none;
+}

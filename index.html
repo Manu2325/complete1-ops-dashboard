@@ -12,6 +12,23 @@
 </head>
 <body>
 
+    <!-- PANTALLA DE BLOQUEO POR PIN -->
+    <div id="pinLockOverlay" class="pin-lock-overlay">
+        <div class="pin-lock-card">
+            <h2>🔒 Acceso Operativo</h2>
+            <p>Ingresa el PIN del equipo para acceder al Operational Task Manager.</p>
+            <input
+                type="password"
+                id="teamPinInput"
+                maxlength="6"
+                placeholder="••••"
+                onkeydown="if(event.key==='Enter') verifyTeamPin()"
+            >
+            <button class="btn" onclick="verifyTeamPin()">Desbloquear Dashboard</button>
+            <p id="pinErrorMsg" class="pin-error-msg">PIN incorrecto. Intenta de nuevo.</p>
+        </div>
+    </div>
+
     <header>
         <div>
             <h1 id="appTitle">Operations Dashboard</h1>
